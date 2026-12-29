@@ -35,45 +35,45 @@ def find_pair(books, voucher):
 
 def find_many(books, text: str):
     """text dạng "200000; 170000": trả list (voucher, cặp hoặc None) theo thứ tự nhập. Rỗng thì báo lỗi; phiếu thứ k sai thì báo kèm số thứ tự."""
-    if not text.strip():
-        raise ValueError("Chưa có mã phiếu nào")
+    parts = text.split(";")
+    clean_parts = []
+    for i in range(len(parts)):
+        p = parts[i].strip()
+        if p != "":
+            clean_parts.append(p)
+    if not clean_parts:
+        raise ValueError("Chưa nhập phiếu nào")
+
     result = []
-    errors = []
-    vouchers = text.split(";")
-    
-    for i in range(len(vouchers)):
+    for i in range(len(clean_parts)):
         try:
-            amount = check_amount(vouchers[i].strip())
+            amount = check_amount(clean_parts[i])
         except ValueError as e:
-            errors.append(f"Phiếu thứ {i+1}. {vouchers[i]}: {e}")
-            continue
-        if not errors:
-            
-            pair = find_pair(books, amount)
-            result.append((amount, pair))
-    if errors:
-        raise ValueError("\n".join(errors))
+            raise ValueError(f"Phiếu thứ {i + 1}: {e}")
+        pair = find_pair(books, amount)
+        result.append((amount, pair))
     return result
-        
+
+
+def check_code(code: str):
+    """Kiểm tra mã sách dạng FH và 3 chữ số; trả mã viết hoa."""
+    valid_code = code.strip().upper()
+    if not (valid_code.startswith("FH") and len(valid_code) == 5 and valid_code[2:].isdigit()):
+        raise ValueError("Mã sách phải có dạng FH và 3 chữ số")
+    return valid_code
+
 
 def add_book(books: list, codes, code, name, price_text):
     """Thêm sách vào cuối books; codes là tập mã đang có (cập nhật luôn). Trả bộ (mã, tên, giá) đã thêm."""
-    if code in codes:
-        raise ValueError(f"Mã {code} đã tồn tại vui lòng nhập mã khác")
     valid_code = check_code(code)
-   
-    if len(name) > 40:
-        raise ValueError(f"Tên từ 1 đến 40 ký tự")
-    
+    if valid_code in codes:
+        raise ValueError(f"Mã sách đã có: {valid_code}")
+    clean_name = name.strip()
+    if len(clean_name) < 1 or len(clean_name) > 40:
+        raise ValueError("Tên sách phải có từ 1 đến 40 ký tự")
     valid_price = check_amount(price_text)
-    
-    result = (valid_code, name, valid_price)
+
+    result = (valid_code, clean_name, valid_price)
     books.append(result)
+    codes.add(valid_code)
     return result
-    
-    
-def check_code(code: str):
-    valid_code = code.strip().upper()
-    if not (valid_code.startswith("FH") and len(valid_code) == 5 and valid_code[2:].isdigit):
-        raise ValueError("Mã không đúng định dạng")
-    return valid_code

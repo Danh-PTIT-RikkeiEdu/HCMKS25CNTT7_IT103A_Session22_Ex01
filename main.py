@@ -28,65 +28,50 @@ def show_pair(voucher, pair):
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
     books = make_books()
+    codes = set()
+    for i in range(len(books)):
+        codes.add(books[i][0])
+
     while True:
         show_menu()
-        choice = input(">> Nhập lựa chọn của bạn (1-5):")
-        
+        choice = input("Chọn chức năng (1-5): ").strip()
+
         match choice:
             case "1":
-                if not books:
-                    print("Hiện tại chưa có cuốn sách nào")
-                    break
-                
                 n = len(books)
-                i = 0
                 for i in range(n):
-                    print(f"{i+1}. {books[i][0]} | {books[i][1]} | {books[i][2]}")
-                # for idx, item in enumerate(books):
-                #     print(f"{idx+1}. {item[0]} | {item[1]} | {item[2]}")
-                print(f"Có {i+1} cuốn sách")
+                    print(f"{i + 1}. {books[i][0]} | {books[i][1]} | {money(books[i][2])}")
+                print(f"Có {n} cuốn")
             case "2":
-                if not books:
-                    print("Hiện tại chưa có cuốn sách nào")
-                    break
-
-                while True:
-                    voucher_amount = input("Nhập giá trị phiếu: ")
-                    try:
-                        amount = check_amount(voucher_amount)
-                        break
-                    except ValueError as e:
-                        print(f"Lỗi: {e}. Vui lòng nhập lại")
-                        
-                pair = find_pair(books, amount)
-                show_pair(amount, pair)
-            case "3":
-                while True:
-                    try:
-                        vouchers_amount = input("Nhập giá các phiếu mua sách bạn có, cách bởi ';': ")
-                        result = find_many(books, vouchers_amount)
-                        break
-                    except ValueError as e:
-                        print(f"Lỗi: {e}")
-                for i in range(len(result)):
-                    show_pair(result[i][0], result[i][1])
-            case "4":
-                codes = []
-                for i in range(len(books)):
-                    codes.append(books[0])
-               
+                voucher_amount = input("Giá trị phiếu: ")
                 try:
-                    code = input("Nhập mã sách (Bắt đầu bằng 'FH' và 3 số kèm theo): ")
-                    name = input("Nhập tên sách (Từ 1 đến 40 ký tự): ")
-                    price = input("Nhập giá sách (Từ 1000 VND đến 5 triệu VND): ")
-                    add_book(books, codes, code, name, price)
+                    amount = check_amount(voucher_amount)
+                    pair = find_pair(books, amount)
+                    show_pair(amount, pair)
+                except ValueError as e:
+                    print(f"Lỗi: {e}")
+            case "3":
+                vouchers_amount = input("Các giá trị phiếu (cách bằng ;): ")
+                try:
+                    result = find_many(books, vouchers_amount)
+                    for i in range(len(result)):
+                        show_pair(result[i][0], result[i][1])
+                except ValueError as e:
+                    print(f"Lỗi: {e}")
+            case "4":
+                code = input("Mã sách (FH và 3 chữ số): ")
+                name = input("Tên sách: ")
+                price = input("Giá sách: ")
+                try:
+                    added = add_book(books, codes, code, name, price)
+                    print(f"Đã thêm {added[0]} | {added[1]} | {money(added[2])}")
                 except ValueError as e:
                     print(f"Lỗi: {e}")
             case "5":
-                print("Thoát chương trình")
+                print(f"Kho có {len(books)} cuốn. Tạm biệt!")
                 break
             case _:
-                print("Vui lòng nhập đúng chức năng cho phép")
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":
